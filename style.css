@@ -796,4 +796,14 @@ footer {
     padding: 8px 4px;
     font-size: 11px;
   }
+}#perfectList {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 12px;
+}
+
+#perfectList .tile {
+  flex: 1 0 260px;
+  scroll-snap-align: start;
 }
