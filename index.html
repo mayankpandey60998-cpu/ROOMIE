@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ROOMIE | Find Your Perfect Roommate</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,800;1,600&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+</head>
+<body>
+
+<header class="navbar">
+  <a class="logo" href="#" onclick="showPage('discover')">ROOM<span>IE.</span></a>
+
+  <nav>
+    <button class="current" onclick="showPage('discover')">Discover</button>
+    <button onclick="showPage('nearby')">Nearby</button>
+    <button onclick="showPage('likes')">Likes</button>
+    <button onclick="showPage('matches')">Matches</button>
+    <button onclick="showPage('messages')">Messages</button>
+    <button onclick="showPage('profile')">Profile</button>
+  </nav>
+
+  <button class="nav-cta" onclick="showPage('profile')">Create Profile +</button>
+</header>
+
+<main>
+
+<!-- DISCOVER PAGE -->
+<section id="discover" class="page active">
+
+  <div class="hero">
+    <div class="hero-content">
+      <p class="eyebrow">YOUR SPACE. YOUR PEOPLE.</p>
+      <h1>Find your place.<br>Find your <span>ROOMIE.</span></h1>
+      <p class="hero-text">
+        Find compatible roommates, explore available rooms
+        and create a living space that feels like home.
+      </p>
+      <button class="primary-btn" onclick="showPage('profile')">
+        Create Your Profile →
+      </button>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card"><small>My ideal flatmate</small><p>Does the dishes before I have to ask.</p></div>
+      <div class="floating-card">♥</div>
+    </div>
+  </div>
+
+  <div class="match-section">
+    <h2>Perfect matches for you</h2>
+    <div id="perfectList" class="tile-grid"></div>
+  </div>
+
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">EXPLORE PEOPLE</p>
+      <h2>Roommates for you</h2>
+    </div>
+    <span class="muted" id="resultCount">3 profiles</span>
+  </div>
+
+  <div class="filters">
+    <input id="searchInput" placeholder="Search by name or location..." oninput="renderProfiles()">
+    <select id="budgetFilter" onchange="renderProfiles()">
+      <option value="">Any budget</option>
+      <option value="10000">Under ₹10,000</option>
+      <option value="15000">Under ₹15,000</option>
+      <option value="20000">Under ₹20,000</option>
+    </select>
+    <select id="roomFilter" onchange="renderProfiles()">
+      <option value="">Any room type</option>
+      <option value="Private">Private room</option>
+      <option value="Shared">Shared room</option>
+    </select>
+  </div>
+
+  <div class="profile-grid" id="profileGrid"></div>
+
+</section>
+
+<!-- NEARBY PAGE -->
+<section id="nearby" class="page">
+  <div class="page-header">
+    <p class="eyebrow">EXPLORE YOUR AREA</p>
+    <h1>Discover nearby spaces.</h1>
+    <p>Find available rooms and potential roommates around you.</p>
+  </div>
+
+  <div class="map-controls">
+    <label>Search radius</label>
+    <select id="radiusFilter" onchange="updateMapRadius()">
+      <option value="2">Within 2 km</option>
+      <option value="5" selected>Within 5 km</option>
+      <option value="10">Within 10 km</option>
+    </select>
+    <button class="secondary-btn" onclick="useMyLocation()">Use my location</button>
+  </div>
+
+  <div id="map"></div>
+  <p class="muted small">Map pins show approximate demo locations, not exact residential addresses.</p>
+  <div id="nearbyList" class="nearby-list"></div>
+</section>
+
+<!-- LIKES PAGE -->
+<section id="likes" class="page">
+  <div class="page-header">
+    <h1>Likes.</h1>
+  </div>
+  <h2>Liked you</h2>
+  <p class="muted small">Demo data until a backend is added.</p>
+  <div id="likedYouList" class="tile-grid"></div>
+  <h2>You liked</h2>
+  <div id="youLikedList" class="tile-grid"></div>
+</section>
+
+<!-- MATCHES PAGE -->
+<section id="matches" class="page">
+  <div class="page-header">
+    <h1>Your matches.</h1>
+    <p>You both liked each other. Say hello.</p>
+  </div>
+  <div id="matchList" class="tile-grid"></div>
+</section>
+
+<!-- MESSAGES PAGE -->
+<section id="messages" class="page">
+  <div class="page-header">
+    <p class="eyebrow">CONNECT WITH ROOMMATES</p>
+    <h1>Your conversations.</h1>
+  </div>
+
+  <div class="chat-layout">
+    <aside class="chat-sidebar">
+      <h3>Messages</h3>
+      <div id="conversationList"></div>
+    </aside>
+
+    <div class="chat-main">
+      <div id="chatHeader" class="chat-header">
+        Select a conversation
+      </div>
+      <div id="chatMessages" class="chat-messages">
+        <div class="empty-state">Choose a roommate to start chatting.</div>
+      </div>
+      <form id="chatForm" class="chat-input">
+        <input id="messageInput" placeholder="Write a message..." autocomplete="off">
+        <button class="primary-btn" type="submit">Send ↑</button>
+      </form>
+    </div>
+  </div>
+  <p class="muted small">Demo messaging is stored in this browser only. Real multi-user chat needs a backend.</p>
+</section>
+
+<!-- PROFILE PAGE -->
+<section id="profile" class="page">
+  <div class="page-header">
+    <p class="eyebrow">BUILD YOUR PROFILE</p>
+    <h1>Tell us about yourself.</h1>
+    <p>Help potential roommates understand your living preferences.</p>
+  </div>
+
+  <form id="profileForm" class="profile-form">
+
+    <div class="form-section">
+      <h3>01. Personal details</h3>
+      <div class="form-grid">
+        <label>Full name
+          <input name="name" required placeholder="Your name">
+        </label>
+        <label>Age
+          <input name="age" type="number" min="18" required placeholder="Your age">
+        </label>
+        <label>Occupation
+          <select name="occupation">
+            <option>Student</option>
+            <option>Working Professional</option>
+            <option>Freelancer</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <label>Gender
+          <select name="gender">
+            <option>Prefer not to say</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+        </label>
+        <div class="full">
+          <p>Your photos (first 4 are compulsory, at least 2 must show your face clearly)</p>
+          <div id="photoSlots" class="photo-slots"></div>
+          <p id="photoMessage" role="status"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>02. Current living situation</h3>
+      <div class="form-grid">
+        <label>Current city
+          <input name="city" placeholder="e.g. Lucknow">
+        </label>
+        <label>Current area
+          <input name="area" placeholder="e.g. Gomti Nagar">
+        </label>
+        <label>Property type
+          <select name="property">
+            <option>Apartment</option>
+            <option>Flat</option>
+            <option>PG</option>
+            <option>Independent House</option>
+          </select>
+        </label>
+        <label>Available room
+          <select name="room">
+            <option>Private</option>
+            <option>Shared</option>
+          </select>
+        </label>
+        <label>Monthly rent (₹)
+          <input name="rent" type="number" min="0" placeholder="10000">
+        </label>
+        <label>Security deposit (₹)
+          <input name="deposit" type="number" min="0" placeholder="10000">
+        </label>
+        <label>Available from
+          <input name="available" type="date">
+        </label>
+        <label>Number of flatmates
+          <input name="flatmates" type="number" min="0" placeholder="2">
+        </label>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>03. Your lifestyle</h3>
+      <div class="form-grid">
+        <label>Cleanliness
+          <select name="cleanliness">
+            <option value="Very clean">Very clean</option>
+            <option value="Moderate">Moderate</option>
+            <option value="Relaxed">Relaxed</option>
+          </select>
+        </label>
+        <label>Sleeping schedule
+          <select name="sleep">
+            <option value="Early bird">Early bird</option>
+            <option value="Night owl">Night owl</option>
+            <option value="Flexible">Flexible</option>
+          </select>
+        </label>
+        <label>Food preference
+          <select name="food">
+            <option>Vegetarian</option>
+            <option>Non-vegetarian</option>
+            <option>Vegan</option>
+            <option>Flexible</option>
+          </select>
+        </label>
+        <label>Smoking
+          <select name="smoking">
+            <option>No</option>
+            <option>Yes</option>
+            <option>Occasionally</option>
+          </select>
+        </label>
+        <label>Pets
+          <select name="pets">
+            <option>No pets</option>
+            <option>Have pets</option>
+            <option>Pet friendly</option>
+          </select>
+        </label>
+        <label>Social lifestyle
+          <select name="social">
+            <option>Quiet</option>
+            <option>Balanced</option>
+            <option>Social</option>
+          </select>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h3>04. Your preferred home</h3>
+      <div class="form-grid">
+        <label>Preferred location
+          <input name="desiredLocation" placeholder="City or area">
+        </label>
+        <label>Maximum budget (₹)
+          <input name="budget" type="number" min="0" placeholder="15000">
+        </label>
+        <label>Preferred room
+          <select name="desiredRoom">
+            <option>Private</option>
+            <option>Shared</option>
+            <option>Any</option>
+          </select>
+        </label>
+        <label>Preferred move-in date
+          <input name="moveDate" type="date">
+        </label>
+      </div>
+      <label class="full">About yourself
+        <textarea name="bio" rows="4" placeholder="Tell potential roommates about yourself..."></textarea>
+      </label>
+    </div>
+
+    <div class="form-section">
+      <h3>05. Room tour</h3>
+      <p class="muted">Show people the space they may be sharing.</p>
+      <label>Upload room photos
+        <input type="file" id="roomPhotos" accept="image/*" multiple>
+      </label>
+      <div id="photoPreview" class="media-preview"></div>
+
+      <label>Upload a short video tour
+        <input type="file" id="roomVideo" accept="video/*">
+      </label>
+      <div id="videoPreview" class="media-preview"></div>
+    </div>
+
+    <button class="primary-btn submit-btn" type="submit">Save my profile →</button>
+    <p id="profileStatus" class="muted"></p>
+
+  </form>
+</section>
+
+</main>
+
+<footer>
+  <a class="logo" href="#" onclick="showPage('discover')">ROOM<span>IE.</span></a>
+  <p>Find your place. Find your people.</p>
+  <p class="muted small">© 2026 ROOMIE. Built for better shared living.</p>
+</footer>
+
+<!-- PROFILE MODAL -->
+<div class="modal" id="profileModal">
+  <div class="modal-box">
+    <button class="close-btn" onclick="closeModal()">×</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
