@@ -200,6 +200,7 @@ function renderProfiles() {
       <div class="card-image">
         <img src="${safeURL(profile.image)}" alt="${name}"
           onerror="this.onerror=null;this.src='${fallbackImage}'">
+        <button class="skip-btn" aria-label="Next profile" onclick="nextProfile()">✕</button>
         <button class="like-btn ${liked ? "liked" : ""}" aria-label="Save profile"
           aria-pressed="${liked}" onclick="toggleLike(${profile.id})">♥</button>
       </div>
@@ -214,7 +215,6 @@ function renderProfiles() {
         <span>${escapeHTML(profile.cleanliness)}</span>
       </div>
       <div class="card-actions">
-        <button class="round-btn" aria-label="Next profile" onclick="nextProfile()">✕</button>
         <button class="primary-btn" onclick="openProfile(${profile.id})">View full profile</button>
       </div>
     </article>`;

@@ -796,7 +796,10 @@ footer {
     padding: 8px 4px;
     font-size: 11px;
   }
-}#perfectList {
+}
+
+/* PERFECT MATCHES IN ONE HORIZONTAL ROW */
+#perfectList {
   display: flex;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
@@ -806,4 +809,18 @@ footer {
 #perfectList .tile {
   flex: 1 0 260px;
   scroll-snap-align: start;
+}
+
+/* CROSS BUTTON LEFT OF THE HEART */
+.skip-btn {
+  position: absolute;
+  right: 88px;
+  bottom: 16px;
+  width: 60px;
+  height: 60px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--black);
+  color: var(--smoke);
+  font-size: 26px;
 }
