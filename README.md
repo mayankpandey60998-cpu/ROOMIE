@@ -1,7 +1,7 @@
 # ROOMIE – Find Your Perfect Roommate 🏠
 
 ## 🌐 Live Demo
-**[View ROOMIE Website](https://roomie-finder-two.vercel.app)**
+https://roomie-finder-two.vercel.app
 
 ## 📌 About the Project
 
@@ -57,7 +57,7 @@ ROOMIE/
 1. Clone the repository:
 
 ```bash
-git clone 
+git clone https://github.com/mayankpandey60998-cpu/ROOMIE.git
 ```
 
 2. Open the project folder:
